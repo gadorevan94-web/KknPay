@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KknPay - Roleplay</title>
+<style>
+:root{
+  --bg:#e4ebf5; --teks:#33415c; --redup:#66748f; --aksen:#5b54d6;
+  --gelap:#c2cbdc; --terang:#ffffff;
+  --timbul:8px 8px 16px var(--gelap), -8px -8px 16px var(--terang);
+  --kecil:4px 4px 8px var(--gelap), -4px -4px 8px var(--terang);
+  --tekan:inset 4px 4px 8px var(--gelap), inset -4px -4px 8px var(--terang);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--teks);font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 16px 40px}
+.app{width:100%;max-width:400px}
+.hidden{display:none !important}
+h1{text-align:center;font-size:30px;color:var(--aksen)}
+.sub{text-align:center;color:var(--redup);font-size:13px;margin-bottom:16px}
+.card{background:var(--bg);border-radius:24px;box-shadow:var(--timbul);padding:20px;margin-bottom:22px}
+h2{font-size:17px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--redup);margin:12px 4px 6px}
+input,textarea{width:100%;border:0;outline:0;background:var(--bg);color:var(--teks);font:inherit;font-size:16px;padding:13px 16px;border-radius:14px;box-shadow:var(--tekan);resize:none}
+input:focus,textarea:focus{box-shadow:var(--tekan),0 0 0 2px var(--aksen)}
+button{border:0;background:var(--bg);color:var(--teks);font:inherit;font-weight:700;cursor:pointer;border-radius:14px;padding:13px 18px;box-shadow:var(--kecil)}
+button:active,button.aktif{box-shadow:var(--tekan)}
+button:focus-visible{outline:2px solid var(--aksen)}
+button:disabled{opacity:.55;cursor:default}
+.utama{width:100%;margin-top:18px;background:var(--aksen);color:#fff}
+.utama:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:14px;margin-bottom:18px}
+.tabs button{flex:1}
+.tabs button.aktif{color:var(--aksen)}
+.pesan-error{color:#b3261e;font-size:13px;margin-top:12px;text-align:center;min-height:18px}
+.catatan{font-size:12px;color:var(--redup);margin-top:8px;line-height:1.5}
+
+/* Maskot */
+.maskot{display:block;width:170px;margin:0 auto 12px;border-radius:50%;box-shadow:var(--timbul);overflow:hidden}
+.maskot svg{display:block;width:100%}
+.tangan{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.badan{transform-origin:100px 180px}
+.pupil{transition:transform .2s}
+.mata-tutup,.mata-senang,.mulut-senang,.pipi{opacity:0;transition:opacity .2s}
+.mata-buka{animation:kedip 4s infinite;transform-origin:100px 92px}
+@keyframes kedip{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.maskot.tutup .tangan{transform:translateY(-86px)}
+.maskot.tutup .mata-buka{opacity:0;animation:none}
+.maskot.tutup .mata-tutup{opacity:1}
+.maskot.senang .mata-buka{opacity:0;animation:none}
+.maskot.senang .mata-senang,.maskot.senang .mulut-senang,.maskot.senang .pipi{opacity:1}
+.maskot.senang .mulut-biasa{opacity:0}
+.maskot.senang .badan{animation:lompat .6s ease infinite}
+@keyframes lompat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* Beranda */
+.profil{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.pp{width:56px;height:56px;border-radius:50%;box-shadow:var(--kecil);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--aksen);background-size:cover;background-position:center;flex:none}
+.pp.besar{width:100px;height:100px;font-size:40px;margin:0 auto 16px}
+.profil b{display:block;font-size:18px;word-break:break-word}
+.profil span{font-size:13px;color:var(--redup)}
+.saldo{font-size:32px;font-weight:800;color:var(--aksen);margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.baris button{padding:8px 12px;font-size:13px}
+.kode{font-size:20px;font-weight:800;letter-spacing:4px}
+.penerima{font-size:13px;margin:8px 4px 0;min-height:18px;font-weight:700}
+.riwayat{list-style:none}
+.riwayat li{padding:12px 14px;border-radius:14px;box-shadow:var(--tekan);margin-bottom:12px;font-size:14px}
+.riwayat .masuk{color:#17693a;font-weight:800;white-space:nowrap}
+.riwayat .keluar{color:#b3261e;font-weight:800;white-space:nowrap}
+.riwayat small{display:block;color:var(--redup);margin-top:4px;word-break:break-word}
+
+/* Popup */
+.overlay{position:fixed;inset:0;background:rgba(51,65,92,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay .card{width:100%;max-width:340px;margin:0;text-align:center;box-shadow:none;animation:muncul .3s ease}
+.overlay p{white-space:pre-line;line-height:1.6;word-break:break-word}
+.overlay .tombol{display:flex;gap:12px;margin-top:18px}
+.overlay .tombol button{flex:1}
+@keyframes muncul{from{transform:scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- ===== LOGIN / DAFTAR ===== -->
+  <section id="auth">
+    <h1>KknPay</h1>
+    <p class="sub">Dompet roleplay &middot; uang mainan, bukan uang asli</p>
+
+    <div class="maskot" id="maskot">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Maskot KknPay">
+        <rect width="200" height="200" fill="#e4ebf5"/>
+        <g class="badan">
+          <path d="M100 34 Q96 14 116 12 Q116 30 100 34Z" fill="#4cbf8b"/>
+          <ellipse cx="100" cy="115" rx="68" ry="80" fill="#8b84f0"/>
+          <ellipse cx="100" cy="158" rx="40" ry="32" fill="#c9c5ff"/>
+          <g class="mata-buka">
+            <circle cx="74" cy="92" r="16" fill="#fff"/><circle cx="126" cy="92" r="16" fill="#fff"/>
+            <g class="pupil" id="pupil"><circle cx="74" cy="92" r="8" fill="#26254a"/><circle cx="126" cy="92" r="8" fill="#26254a"/><circle cx="77" cy="89" r="3" fill="#fff"/><circle cx="129" cy="89" r="3" fill="#fff"/></g>
+          </g>
+          <path class="mata-tutup" d="M60 92 Q74 102 88 92 M112 92 Q126 102 140 92" fill="none" stroke="#26254a" stroke-width="5" stroke-linecap="round"/>
+          <path class="mata-senang" d="M60 96 Q74 76 88 96 M112 96 Q126 76 140 96" fill="none" stroke="#26254a" stroke-width="6" stroke-linecap="round"/>
+          <ellipse class="pipi" cx="58" cy="115" rx="11" ry="7" fill="#ff8fb1"/><ellipse class="pipi" cx="142" cy="115" rx="11" ry="7" fill="#ff8fb1"/>
+          <path class="mulut-biasa" d="M87 120 Q100 131 113 120" fill="none" stroke="#26254a" stroke-width="5" stroke-linecap="round"/>
+          <path class="mulut-senang" d="M80 115 Q100 122 120 115 Q115 146 100 146 Q85 146 80 115Z" fill="#26254a"/>
+        </g>
+        <g class="tangan" fill="#6f67e0" stroke="#e4ebf5" stroke-width="3">
+          <ellipse cx="70" cy="180" rx="23" ry="19"/><ellipse cx="130" cy="180" rx="23" ry="19"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabDaftar">Daftar</button>
+      <button type="button" id="tabMasuk">Masuk</button>
+    </div>
+
+    <form class="card" id="formAuth" autocomplete="off" onsubmit="return false">
+      <label for="nama">Nama</label>
+      <input id="nama" maxlength="20" placeholder="Nama kamu">
+      <label for="pass">Password</label>
+      <input id="pass" type="password" maxlength="30" placeholder="Minimal 6 karakter" autocomplete="new-password">
+      <label for="otp">Kode OTP (6 angka)</label>
+      <input id="otp" type="password" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456" autocomplete="off">
+      <p class="pesan-error" id="errorAuth" role="alert">Menghubungkan ke Firebase... (butuh internet)</p>
+      <button class="utama" id="btnAuth" disabled>Masuk</button>
+    </form>
+  </section>
+
+  <!-- ===== APLIKASI ===== -->
+  <section id="dalam" class="hidden">
+    <div class="profil">
+      <div class="pp" id="ppAtas"></div>
+      <div><span>Halo,</span><b id="namaUser"></b></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabBeranda" class="aktif">Beranda</button>
+      <button type="button" id="tabKelola">Kelola</button>
+    </div>
+
+    <div id="beranda">
+      <div class="card">
+        <div class="baris"><span>Saldo kamu</span><span id="statusAdmin"></span></div>
+        <div class="saldo" id="saldo"></div>
+        <div class="baris">
+          <div>Kode OTP kamu<div class="kode" id="otpSaya">******</div></div>
+          <button type="button" id="lihatOtp">Lihat</button>
+        </div>
+        <p class="catatan">Kasih kode ini ke teman roleplay supaya mereka bisa transfer ke kamu.</p>
+      </div>
+
+      <form class="card" id="formTransfer" autocomplete="off" onsubmit="return false">
+        <h2>Transfer</h2>
+        <label for="tujuan">Kode OTP penerima</label>
+        <input id="tujuan" inputmode="numeric" maxlength="6" placeholder="6 angka">
+        <div class="penerima" id="infoPenerima"></div>
+        <label for="nominal">Nominal (Rp)</label>
+        <input id="nominal" inputmode="numeric" maxlength="15" placeholder="Minimal 1.000">
+        <label for="pesan">Pesan</label>
+        <textarea id="pesan" rows="2" maxlength="100" placeholder="Contoh: bayar makan siang"></textarea>
+        <p class="catatan" id="infoBiaya"></p>
+        <button class="utama">Kirim Uang</button>
+      </form>
+
+      <div class="card">
+        <h2>Riwayat</h2>
+        <ul class="riwayat" id="riwayat"></ul>
+      </div>
+    </div>
+
+    <div id="kelola" class="hidden">
+      <div class="card" style="text-align:center">
+        <div class="pp besar" id="ppBesar"></div>
+        <button type="button" id="gantiPp">Ganti Foto Profil</button>
+        <input type="file" id="filePp" accept="image/*" class="hidden">
+      </div>
+
+      <div class="card">
+        <h2>Bebas biaya admin</h2>
+        <p class="catatan">Biaya admin normal Rp2.500 per transfer.</p>
+        <button type="button" class="utama" id="klaim">Klaim Sekarang</button>
+      </div>
+
+      <form class="card" id="formRedeem" autocomplete="off" onsubmit="return false">
+        <h2>Kode Redeem</h2>
+        <input id="redeem" maxlength="30" placeholder="Masukkan kode" aria-label="Kode redeem">
+        <button class="utama">Tukar Kode</button>
+      </form>
+
+      <div class="card">
+        <h2>Lupa password?</h2>
+        <div class="baris"><span id="passSaya" style="word-break:break-all;font-weight:800">••••••</span><button type="button" id="lihatPass">Lihat</button></div>
+      </div>
+
+      <button type="button" id="keluar" style="width:100%">Keluar Akun</button>
+    </div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="popup" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="popJudul"></h2>
+    <p id="popIsi"></p>
+    <div class="tombol">
+      <button type="button" id="popBatal">Batal</button>
+      <button type="button" id="popOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, deleteUser, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, writeBatch,
+  runTransaction, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* ---------- Config Firebase (project kkn-pay) ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBC6ooEn-L_mZWiehXI3MTg5L74ME5XK6E",
+  authDomain: "kkn-pay.firebaseapp.com",
+  projectId: "kkn-pay",
+  storageBucket: "kkn-pay.firebasestorage.app",
+  messagingSenderId: "53858866291",
+  appId: "1:53858866291:web:bdbf296e6f95243cbf8606"
+};
+
+const SALDO_AWAL = 12000000;
+const BIAYA_ADMIN = 2500;
+const KODE_REDEEM = "HappyNewYers";
+const HADIAH_REDEEM = 500000;
+
+const $ = id => document.getElementById(id);
+const rupiah = n => "Rp" + n.toLocaleString("id-ID");
+const angka = s => s.replace(/\D/g, "");
+const tanggal = w => (w ? w.toDate() : new Date()).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+// Firebase Auth butuh email, jadi nama diubah jadi email buatan
+const emailDari = nama => "u" + [...nama.toLowerCase()].map(c => c.charCodeAt(0).toString(16)).join("") + "@kknpay.example.com";
+
+function pesanError(e) {
+  const kode = (e && e.code) || "";
+  if (kode === "auth/email-already-in-use") return "Nama sudah dipakai. Silakan pilih Masuk.";
+  if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "salah"].includes(kode)) return "Nama, password, atau kode OTP salah.";
+  if (kode === "otp-dipakai") return "Kode OTP sudah dipakai, coba angka lain.";
+  if (kode === "saldo") return "Saldo tidak cukup.";
+  if (kode === "sudah-redeem") return "Kode ini sudah pernah kamu pakai.";
+  if (kode === "auth/operation-not-allowed" || kode === "auth/configuration-not-found") return "Aktifkan Email/Password di Firebase Authentication.";
+  if (kode.includes("api-key")) return "Config Firebase salah. Cek apiKey.";
+  if (kode === "permission-denied") return "Ditolak Firestore. Cek apakah Rules sudah di-Publish.";
+  if (kode === "auth/network-request-failed" || kode === "unavailable") return "Koneksi internet bermasalah.";
+  return "Terjadi kesalahan: " + (kode || e.message);
+}
+
+/* ---------- Popup ---------- */
+let aksiOk = null;
+function popup(judul, isi, onOk) {
+  $("popJudul").textContent = judul;
+  $("popIsi").textContent = isi;
+  aksiOk = onOk || null;
+  $("popBatal").classList.toggle("hidden", !onOk);
+  $("popup").classList.remove("hidden");
+  $("popOk").focus();
+}
+const tutupPopup = () => $("popup").classList.add("hidden");
+$("popOk").onclick = () => { const a = aksiOk; aksiOk = null; tutupPopup(); if (a) a(); };
+$("popBatal").onclick = () => { aksiOk = null; tutupPopup(); };
+
+/* ---------- Maskot ---------- */
+function aturMaskot() {
+  const m = $("maskot"), fokus = document.activeElement;
+  const lengkap = $("nama").value.trim() && $("pass").value.length >= 6 && $("otp").value.length === 6;
+  m.classList.remove("tutup", "senang");
+  if (lengkap) m.classList.add("senang");
+  else if (fokus === $("pass") || fokus === $("otp")) m.classList.add("tutup");
+  const geser = Math.min($("nama").value.length, 16) - 8;
+  $("pupil").style.transform = fokus === $("nama") ? `translate(${geser * 0.8}px, 4px)` : "none";
+}
+["nama", "pass", "otp"].forEach(id => {
+  $(id).addEventListener("focus", aturMaskot);
+  $(id).addEventListener("blur", () => setTimeout(aturMaskot, 0));
+  $(id).addEventListener("input", () => {
+    if (id === "otp") $("otp").value = angka($("otp").value);
+    $("errorAuth").textContent = "";
+    aturMaskot();
+  });
+});
+
+let mode = "masuk";
+function setMode(baru) {
+  mode = baru;
+  $("tabDaftar").classList.toggle("aktif", mode === "daftar");
+  $("tabMasuk").classList.toggle("aktif", mode === "masuk");
+  $("btnAuth").textContent = mode === "daftar" ? "Buat Akun" : "Masuk";
+  $("errorAuth").textContent = "";
+}
+$("tabDaftar").onclick = () => setMode("daftar");
+$("tabMasuk").onclick = () => setMode("masuk");
+setMode("masuk");
+
+function tab(nama) {
+  ["beranda", "kelola"].forEach(t => $(t).classList.toggle("hidden", t !== nama));
+  $("tabBeranda").classList.toggle("aktif", nama === "beranda");
+  $("tabKelola").classList.toggle("aktif", nama === "kelola");
+}
+$("tabBeranda").onclick = () => tab("beranda");
+$("tabKelola").onclick = () => tab("kelola");
+
+/* ---------- Mulai Firebase ---------- */
+mulaiAplikasi().catch(e => $("errorAuth").textContent = pesanError(e));
+
+async function mulaiAplikasi() {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app), db = getFirestore(app);
+  await setPersistence(auth, browserLocalPersistence);
+
+  let uid = null, saya = null, transaksi = [], berhentiDengar = [], sibuk = false;
+  const sayaRef = () => doc(db, "users", uid);
+
+  function masukAplikasi(id) {
+    if (uid === id) return;
+    keluarAplikasi();
+    uid = id;
+    const gagal = e => popup("Gagal memuat", pesanError(e));
+    berhentiDengar = [
+      onSnapshot(doc(db, "users", id), s => { saya = s.data(); tampil(); }, gagal),
+      onSnapshot(query(collection(db, "tx"), where("peserta", "array-contains", id)), s => {
+        transaksi = s.docs.map(d => d.data({ serverTimestamps: "estimate" }));
+        tampil();
+      }, gagal)
+    ];
+  }
+
+  function keluarAplikasi() {
+    berhentiDengar.forEach(f => f());
+    berhentiDengar = [];
+    uid = saya = null;
+    transaksi = [];
+    $("otpSaya").textContent = "******";
+    $("passSaya").textContent = "••••••";
+    $("lihatOtp").textContent = $("lihatPass").textContent = "Lihat";
+    $("formTransfer").reset();
+    $("formRedeem").reset();
+    $("infoPenerima").textContent = "";
+    $("auth").classList.remove("hidden");
+    $("dalam").classList.add("hidden");
+    tab("beranda");
+  }
+
+  function pasangPp(el) {
+    el.style.backgroundImage = saya.pp ? `url("${saya.pp}")` : "none";
+    el.textContent = saya.pp ? "" : saya.nama.charAt(0).toUpperCase();
+  }
+
+  function tampil() {
+    if (!saya) return;
+    $("auth").classList.add("hidden");
+    $("dalam").classList.remove("hidden");
+    $("namaUser").textContent = saya.nama;
+    pasangPp($("ppAtas"));
+    pasangPp($("ppBesar"));
+    $("saldo").textContent = rupiah(saya.saldo);
+    $("statusAdmin").textContent = saya.bebasAdmin ? "✨ Bebas admin" : "";
+    $("infoBiaya").textContent = "Biaya admin: " + (saya.bebasAdmin ? "Gratis" : rupiah(BIAYA_ADMIN));
+    $("klaim").disabled = saya.bebasAdmin;
+    $("klaim").textContent = saya.bebasAdmin ? "Sudah Diklaim ✓" : "Klaim Sekarang";
+
+    const semua = transaksi.map(t => {
+      const masuk = t.ke === uid;
+      return { masuk, judul: masuk ? "Dari " + t.dariNama : "Ke " + t.keNama,
+        jumlah: masuk ? t.jumlah : t.jumlah + t.biaya, biaya: masuk ? 0 : t.biaya, pesan: t.pesan, waktu: t.waktu };
+    });
+    if (saya.sudahRedeem) semua.push({ masuk: true, judul: "Kode Redeem", jumlah: HADIAH_REDEEM, waktu: saya.waktuRedeem });
+    semua.sort((a, b) => (b.waktu ? b.waktu.toMillis() : Date.now()) - (a.waktu ? a.waktu.toMillis() : Date.now()));
+
+    const ul = $("riwayat");
+    ul.textContent = "";
+    if (!semua.length) {
+      const li = document.createElement("li");
+      li.textContent = "Belum ada transaksi.";
+      ul.appendChild(li);
+    }
+    semua.forEach(r => {
+      const li = document.createElement("li");
+      const atas = document.createElement("div");
+      atas.className = "baris";
+      const judul = document.createElement("span");
+      judul.textContent = r.judul;
+      const jumlah = document.createElement("span");
+      jumlah.className = r.masuk ? "masuk" : "keluar";
+      jumlah.textContent = (r.masuk ? "+" : "-") + rupiah(r.jumlah);
+      atas.append(judul, jumlah);
+      li.appendChild(atas);
+      [r.pesan ? "💬 " + r.pesan : "", r.biaya ? "Termasuk admin " + rupiah(r.biaya) : "", tanggal(r.waktu)]
+        .filter(Boolean).forEach(teks => {
+          const s = document.createElement("small");
+          s.textContent = teks;
+          li.appendChild(s);
+        });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- Daftar & Masuk ---------- */
+  async function daftar(nama, pass, otp) {
+    const akun = await createUserWithEmailAndPassword(auth, emailDari(nama), pass);
+    try {
+      if ((await getDoc(doc(db, "otp", otp))).exists()) throw { code: "otp-dipakai" };
+      const id = akun.user.uid, batch = writeBatch(db);
+      batch.set(doc(db, "users", id), { nama, otp, saldo: SALDO_AWAL, pp: "", bebasAdmin: false, sudahRedeem: false });
+      batch.set(doc(db, "otp", otp), { uid: id, nama });
+      await batch.commit();
+      return id;
+    } catch (e) {
+      await deleteUser(akun.user).catch(() => {});   // batalkan akun setengah jadi
+      throw e;
+    }
+  }
+
+  async function masuk(nama, pass, otp) {
+    const akun = await signInWithEmailAndPassword(auth, emailDari(nama), pass);
+    const data = await getDoc(doc(db, "users", akun.user.uid));
+    if (!data.exists() || data.data().otp !== otp) {
+      await signOut(auth);
+      throw { code: "salah" };
+    }
+    return akun.user.uid;
+  }
+
+  $("formAuth").onsubmit = async e => {
+    e.preventDefault();
+    if (sibuk) return;
+    const nama = $("nama").value.trim(), pass = $("pass").value, otp = $("otp").value;
+    const gagal = t => $("errorAuth").textContent = t;
+    if (!nama || !pass || !otp) return gagal("Nama, password, dan kode OTP wajib diisi.");
+    if (!/^[a-z0-9 _]{1,20}$/i.test(nama)) return gagal("Nama hanya boleh huruf, angka, spasi, atau _.");
+    if (pass.length < 6) return gagal("Password minimal 6 karakter.");
+    if (otp.length !== 6) return gagal("Kode OTP harus 6 angka.");
+    sibuk = true;
+    $("btnAuth").disabled = true;
+    try {
+      const id = await (mode === "daftar" ? daftar : masuk)(nama, pass, otp);
+      try { localStorage.setItem("kknpay_pass", pass); } catch (err) {}
+      $("maskot").classList.remove("tutup");
+      $("maskot").classList.add("senang");
+      document.activeElement.blur();
+      await new Promise(r => setTimeout(r, 1200));
+      $("formAuth").reset();
+      masukAplikasi(id);
+    } catch (err) {
+      gagal(pesanError(err));
+    }
+    sibuk = false;
+    $("btnAuth").disabled = false;
+  };
+
+  onAuthStateChanged(auth, user => {
+    if (sibuk) return;
+    user ? masukAplikasi(user.uid) : keluarAplikasi();
+  });
+  $("btnAuth").disabled = false;
+  $("errorAuth").textContent = "";
+
+  $("keluar").onclick = async () => {
+    try { localStorage.removeItem("kknpay_pass"); } catch (e) {}
+    keluarAplikasi();
+    setMode("masuk");
+    await signOut(auth);
+  };
+
+  $("lihatOtp").onclick = () => {
+    const buka = $("lihatOtp").textContent === "Lihat";
+    $("otpSaya").textContent = buka ? saya.otp : "******";
+    $("lihatOtp").textContent = buka ? "Tutup" : "Lihat";
+  };
+  $("lihatPass").onclick = () => {
+    const buka = $("lihatPass").textContent === "Lihat";
+    let pass = "";
+    try { pass = localStorage.getItem("kknpay_pass"); } catch (e) {}
+    $("passSaya").textContent = buka ? (pass || "Masuk ulang untuk melihat") : "••••••";
+    $("lihatPass").textContent = buka ? "Tutup" : "Lihat";
+  };
+
+  /* ---------- Transfer ---------- */
+  async function cariPenerima(otp) {
+    const s = await getDoc(doc(db, "otp", otp));
+    return s.exists() ? s.data() : null;
+  }
+
+  $("tujuan").oninput = async () => {
+    const otp = $("tujuan").value = angka($("tujuan").value);
+    const info = $("infoPenerima");
+    info.textContent = "";
+    if (otp.length < 6) return;
+    try {
+      const p = await cariPenerima(otp);
+      if ($("tujuan").value !== otp) return;
+      info.textContent = !p ? "❌ Akun tidak ditemukan" : p.uid === uid ? "⚠️ Itu kode kamu sendiri" : "✅ Penerima: " + p.nama;
+    } catch (e) { info.textContent = pesanError(e); }
+  };
+  $("nominal").oninput = () => {
+    const n = Number(angka($("nominal").value));
+    $("nominal").value = n ? n.toLocaleString("id-ID") : "";
+  };
+
+  $("formTransfer").onsubmit = async e => {
+    e.preventDefault();
+    const otp = $("tujuan").value, jumlah = Number(angka($("nominal").value)), pesan = $("pesan").value.trim();
+    if (otp.length !== 6) return popup("Gagal", "Kode OTP penerima harus 6 angka.");
+    if (jumlah < 1000) return popup("Gagal", "Nominal minimal Rp1.000.");
+    try {
+      const p = await cariPenerima(otp);
+      if (!p) return popup("Gagal", "Kode OTP penerima tidak ditemukan.");
+      if (p.uid === uid) return popup("Gagal", "Tidak bisa transfer ke akun sendiri.");
+      const biaya = saya.bebasAdmin ? 0 : BIAYA_ADMIN;
+      if (jumlah + biaya > saya.saldo) return popup("Gagal", "Saldo tidak cukup.");
+      popup("Konfirmasi Transfer",
+        `Ke: ${p.nama}\nNominal: ${rupiah(jumlah)}\nAdmin: ${biaya ? rupiah(biaya) : "Gratis"}\nTotal: ${rupiah(jumlah + biaya)}`,
+        () => kirim(p, jumlah, pesan));
+    } catch (err) { popup("Gagal", pesanError(err)); }
+  };
+
+  async function kirim(p, jumlah, pesan) {
+    const tombol = $("formTransfer").querySelector("button");
+    tombol.disabled = true;
+    try {
+      await runTransaction(db, async t => {
+        const s = (await t.get(sayaRef())).data();
+        const biaya = s.bebasAdmin ? 0 : BIAYA_ADMIN;
+        if (jumlah + biaya > s.saldo) throw { code: "saldo" };
+        const txRef = doc(collection(db, "tx"));
+        t.set(txRef, { dari: uid, ke: p.uid, peserta: [uid, p.uid], dariNama: s.nama, keNama: p.nama,
+          jumlah, biaya, pesan, waktu: serverTimestamp() });
+        t.update(sayaRef(), { saldo: s.saldo - jumlah - biaya, lastTx: txRef.id });
+        t.update(doc(db, "users", p.uid), { saldo: increment(jumlah), lastTerima: txRef.id });
+      });
+      $("formTransfer").reset();
+      $("infoPenerima").textContent = "";
+      popup("Transfer Berhasil 🎉", `${rupiah(jumlah)} terkirim ke ${p.nama}.`);
+    } catch (e) { popup("Gagal", pesanError(e)); }
+    tombol.disabled = false;
+  }
+
+  /* ---------- Kelola ---------- */
+  $("klaim").onclick = async () => {
+    try {
+      await updateDoc(sayaRef(), { bebasAdmin: true });
+      popup("Berhasil 🎉", "Sekarang transfer kamu bebas biaya admin.");
+    } catch (e) { popup("Gagal", pesanError(e)); }
+  };
+
+  $("formRedeem").onsubmit = async e => {
+    e.preventDefault();
+    if ($("redeem").value.trim().toLowerCase() !== KODE_REDEEM.toLowerCase()) return popup("Gagal", "Kode redeem salah.");
+    try {
+      await runTransaction(db, async t => {
+        const s = (await t.get(sayaRef())).data();
+        if (s.sudahRedeem) throw { code: "sudah-redeem" };
+        t.update(sayaRef(), { sudahRedeem: true, saldo: s.saldo + HADIAH_REDEEM, waktuRedeem: serverTimestamp() });
+      });
+      $("formRedeem").reset();
+      popup("Selamat 🎆", "Kamu dapat " + rupiah(HADIAH_REDEEM) + "!");
+    } catch (err) { popup("Gagal", pesanError(err)); }
+  };
+
+  $("gantiPp").onclick = () => $("filePp").click();
+  $("filePp").onchange = () => {
+    const file = $("filePp").files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = async () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 200;
+      const s = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 200, 200);
+      URL.revokeObjectURL(url);
+      try { await updateDoc(sayaRef(), { pp: c.toDataURL("image/jpeg", 0.85) }); }
+      catch (e) { popup("Gagal", pesanError(e)); }
+    };
+    img.onerror = () => { popup("Gagal", "File itu bukan gambar yang bisa dibaca."); URL.revokeObjectURL(url); };
+    img.src = url;
+    $("filePp").value = "";
+  };
+}
+</script>
+</body>
+</html>
